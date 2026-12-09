@@ -38,6 +38,15 @@
       </ul>
     </li>
     <li>
+      <a href="#architecture">Architecture</a>
+      <ul>
+        <li><a href="#system-architecture">System Architecture</a></li>
+        <li><a href="#major-components">Major Components</a></li>
+        <li><a href="#data-flow">Data Flow</a></li>
+        <li><a href="#security">Security</a></li>
+      </ul>
+    </li>
+    <li>
       <a href="#getting-started">Getting Started</a>
       <ul>
         <li><a href="#prerequisites">Prerequisites</a></li>
@@ -67,6 +76,113 @@ The backend is all NodeJS
 In the [master](https://github.com/SimCoderYoutube/InstagramClone/tree/master) branch you have the redesign project which I was previously selling in my website, however you still have access to the youtube series repo in the [youtube_series](https://github.com/SimCoderYoutube/InstagramClone/tree/youtube_series)
 
 You can follow the youtube series in the following [link](https://www.youtube.com/watch?v=xE8UEX7vXVQ&list=PLxabZQCAe5fgatwOQny9wKJVs4YD6xkf1)
+
+<!-- ARCHITECTURE -->
+
+## 🏗️ Architecture
+
+### System Architecture
+
+The application follows a three-tier architecture with a mobile frontend, cloud backend, and admin panel:
+
+```text
+┌─────────────────────────────────────────────────────────────┐
+│                    Mobile App (React Native)                │
+│  - Redux state management                                   │
+│  - Firebase SDK for auth, Firestore, Storage                │
+│  - Expo for cross-platform deployment                       │
+└────────────────────┬────────────────────────────────────────┘
+                     │
+                     │ REST API / Firestore
+                     │
+┌────────────────────▼────────────────────────────────────────┐
+│                   Firebase Backend                          │
+│  ┌──────────────────────────────────────────────────────┐  │
+│  │ Firestore Database                                   │  │
+│  │ - users, posts, chats, following, comments, likes   │  │
+│  └──────────────────────────────────────────────────────┘  │
+│  ┌──────────────────────────────────────────────────────┐  │
+│  │ Cloud Storage                                        │  │
+│  │ - Post images and videos                            │  │
+│  └──────────────────────────────────────────────────────┘  │
+│  ┌──────────────────────────────────────────────────────┐  │
+│  │ Cloud Functions (Node.js)                           │  │
+│  │ - Like/unlike counters                              │  │
+│  │ - Follow/unfollow counters                          │  │
+│  │ - Comment counters                                  │  │
+│  └──────────────────────────────────────────────────────┘  │
+│  ┌──────────────────────────────────────────────────────┐  │
+│  │ Authentication                                       │  │
+│  │ - Email/password sign-in and registration           │  │
+│  └──────────────────────────────────────────────────────┘  │
+└────────────────────┬────────────────────────────────────────┘
+                     │
+        ┌────────────┴────────────┐
+        │                         │
+┌───────▼──────────┐    ┌────────▼──────────┐
+│  Admin Panel     │    │ External Services │
+│  (React)         │    │ - Expo Push       │
+│  - User mgmt     │    │   Notifications   │
+│  - Post mgmt     │    │ - FFprobe (video) │
+│  - Support       │    │   processing      │
+└──────────────────┘    └───────────────────┘
+```
+
+### Major Components
+
+#### 📱 Mobile App (`frontend/`)
+Handles all user-facing features:
+- **Authentication screens**: Login and registration
+- **Main tabs**: Feed, Search, Camera, Chat, Profile
+- **Post management**: Create, view, like, comment on posts
+- **User interactions**: Follow/unfollow, view profiles
+- **Messaging**: Real-time chat interface
+- **Redux store**: Centralized state for user data, posts, chats, and following list
+
+#### ☁️ Firebase Backend
+Provides all data persistence and business logic:
+- **Firestore**: NoSQL database with collections for users, posts, chats, following relationships
+- **Cloud Storage**: Stores media files (images and videos)
+- **Cloud Functions**: Triggered by Firestore events to maintain counters (likes, comments, followers)
+- **Authentication**: Manages user sign-up and sign-in
+
+#### 🛠️ Admin Panel (`admin/`)
+Provides administrative capabilities:
+- **User management**: View all users, ban/unban users
+- **Post management**: View and delete posts
+- **Support tickets**: Handle user support requests
+- **Dashboard**: Overview of platform activity
+
+### Data Flow
+
+The components interact through the following flow:
+
+1. **User actions** in the mobile app trigger Redux actions
+2. **Redux actions** call Firebase SDK methods (Firestore queries, Storage uploads, Auth methods)
+3. **Firebase** persists data and triggers Cloud Functions for counter updates
+4. **Real-time listeners** in Redux actions update the app state when data changes
+5. **Admin panel** connects directly to Firestore to manage users and content
+
+#### Example: Creating a Post
+1. User captures photo/video in Camera screen
+2. User adds caption with @mentions in Save screen
+3. Media is uploaded to Firebase Storage
+4. Post metadata is saved to Firestore
+5. Mentioned users receive push notifications via Expo
+6. Post appears in followers' feeds via real-time listeners
+
+#### Example: Liking a Post
+1. User taps like button in Feed
+2. Like document is created in Firestore
+3. Cloud Function increments post's `likesCount`
+4. Post creator receives push notification
+5. UI updates in real-time via Redux listeners
+
+### Security
+
+- **Firestore rules** (`firestore_rules.txt`): Control read/write access based on user authentication and admin status
+- **Storage rules** (`storage_rules.txt`): Restrict file uploads to authenticated users
+- **Cloud Functions**: Validate all inputs before updating counters to prevent abuse
 
 ## 🆕 Getting Started
 
