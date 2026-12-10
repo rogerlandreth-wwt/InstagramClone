@@ -132,12 +132,19 @@ The application follows a three-tier architecture with a mobile frontend, cloud 
 
 #### 📱 Mobile App (`frontend/`)
 Handles all user-facing features:
-- **Authentication screens**: Login and registration
+- **Authentication screens**: Login, registration, and demographic survey
 - **Main tabs**: Feed, Search, Camera, Chat, Profile
 - **Post management**: Create, view, like, comment on posts
 - **User interactions**: Follow/unfollow, view profiles
 - **Messaging**: Real-time chat interface
 - **Redux store**: Centralized state for user data, posts, chats, and following list
+
+**New User Onboarding Flow:**
+1. User registers with email, password, name, and username
+2. User is prompted to complete a demographic survey (age, gender, location, occupation, interests)
+3. Survey data is stored in Firestore under the user's document
+4. User can skip the survey and complete it later
+5. After survey completion (or skip), user gains access to the main app
 
 #### ☁️ Firebase Backend
 Provides all data persistence and business logic:

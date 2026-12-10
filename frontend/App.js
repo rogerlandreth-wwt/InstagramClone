@@ -10,6 +10,7 @@ import { applyMiddleware, createStore } from 'redux';
 import thunk from 'redux-thunk';
 import LoginScreen from './components/auth/Login';
 import RegisterScreen from './components/auth/Register';
+import DemographicSurveyScreen from './components/auth/DemographicSurvey';
 import MainScreen from './components/Main';
 import SaveScreen from './components/main/add/Save';
 import ChatScreen from './components/main/chat/Chat';
@@ -56,6 +57,7 @@ export class App extends Component {
     super()
     this.state = {
       loaded: false,
+      surveyCompleted: false,
     }
   }
 
@@ -67,15 +69,39 @@ export class App extends Component {
           loaded: true,
         })
       } else {
-        this.setState({
-          loggedIn: true,
-          loaded: true,
-        })
+        // Check if user has completed demographic survey
+        firebase.firestore()
+          .collection('users')
+          .doc(user.uid)
+          .get()
+          .then((doc) => {
+            if (doc.exists) {
+              const surveyCompleted = doc.data().demographicsSurveyCompleted || false;
+              this.setState({
+                loggedIn: true,
+                loaded: true,
+                surveyCompleted: surveyCompleted,
+              })
+            } else {
+              this.setState({
+                loggedIn: true,
+                loaded: true,
+                surveyCompleted: false,
+              })
+            }
+          })
+          .catch(() => {
+            this.setState({
+              loggedIn: true,
+              loaded: true,
+              surveyCompleted: false,
+            })
+          })
       }
     })
   }
   render() {
-    const { loggedIn, loaded } = this.state;
+    const { loggedIn, loaded, surveyCompleted } = this.state;
     if (!loaded) {
       return (
         <Image style={container.splash} source={logo} />
@@ -88,6 +114,26 @@ export class App extends Component {
           <Stack.Navigator initialRouteName="Login">
             <Stack.Screen name="Register" component={RegisterScreen} navigation={this.props.navigation} options={{ headerShown: false }} />
             <Stack.Screen name="Login" navigation={this.props.navigation} component={LoginScreen} options={{ headerShown: false }} />
+          </Stack.Navigator>
+        </NavigationContainer>
+      );
+    }
+
+    // Show demographic survey if not completed
+    if (!surveyCompleted) {
+      return (
+        <NavigationContainer>
+          <Stack.Navigator initialRouteName="DemographicSurvey">
+            <Stack.Screen 
+              name="DemographicSurvey" 
+              component={DemographicSurveyScreen} 
+              navigation={this.props.navigation} 
+              options={{ 
+                headerShown: true,
+                headerTitle: 'Welcome!',
+                headerLeft: null, // Prevent going back
+              }} 
+            />
           </Stack.Navigator>
         </NavigationContainer>
       );

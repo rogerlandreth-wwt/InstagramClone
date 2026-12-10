@@ -47,7 +47,7 @@ export default function Register(props) {
                                     image: 'default',
                                     followingCount: 0,
                                     followersCount: 0,
-
+                                    demographicsSurveyCompleted: false,
                                 })
                         })
                         .catch(() => {
